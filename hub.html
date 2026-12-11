@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="통합 기록장">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="월간 자산관리·가계부·몸무게·마인드맵·독서 리스트 다섯 앱을 위쪽 탭으로 한 화면에서 여는 통합 기록장.">
-<title>통합 기록장 · 자산관리 · 가계부 · 몸무게 · 마인드맵 · 독서</title>
+<meta name="description" content="월간 자산관리·가계부·몸무게·마인드맵·독서 리스트·3P 바인더 여섯 앱을 위쪽 탭으로 한 화면에서 여는 통합 기록장.">
+<title>통합 기록장 · 자산관리 · 가계부 · 몸무게 · 마인드맵 · 독서 · 3P</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232B3C79'/%3E%3Cg fill='white'%3E%3Crect x='11' y='32' width='8' height='20' rx='2.4'/%3E%3Crect x='25' y='22' width='8' height='30' rx='2.4'/%3E%3Crect x='39' y='13' width='8' height='39' rx='2.4'/%3E%3Crect x='51' y='9' width='4' height='43' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root{
@@ -28,6 +28,7 @@
   body[data-tab="weight"]{  --brand:#1E6091; --brand-soft:#E8F1F8; --paper:#F2F6F4; }
   body[data-tab="mindmap"]{ --brand:#2E6B57; --brand-soft:#E7F0E9; --paper:#F6F3EC; }
   body[data-tab="reading"]{ --brand:#2E6B5E; --brand-soft:#E6F1EC; --paper:#F7F3EA; }
+  body[data-tab="binder"]{  --brand:#1B9B62; --brand-soft:#E9F8F0; --paper:#F2F5FB; }
 
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;margin:0;padding:0}
@@ -73,18 +74,18 @@
 
   .tabs{
     flex:1 1 auto;min-width:0;
-    display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+    display:grid;grid-template-columns:repeat(6,1fr);gap:2px;
     background:var(--tabbg);border-radius:13px;padding:4px;
   }
   .tab{
     position:relative;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     height:44px;border-radius:10px;
-    font-size:10px;font-weight:800;letter-spacing:-.05em;
+    font-size:9.5px;font-weight:800;letter-spacing:-.05em;
     color:#6C7891;white-space:nowrap;
     transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .12s ease;
   }
-  .tab .ico{font-size:13px;line-height:1;opacity:.82;transition:opacity .18s ease}
+  .tab .ico{font-size:12.5px;line-height:1;opacity:.82;transition:opacity .18s ease}
   .tab:active{transform:scale(.96)}
   .tab[aria-selected="true"]{
     background:#fff;color:var(--brand);
@@ -145,11 +146,11 @@
   }
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  @media (max-width:339px){
+  @media (max-width:374px){
     .tab{font-size:9px;letter-spacing:-.06em}
-    .tab .ico{font-size:12px}
+    .tab .ico{font-size:11.5px}
     .home{width:22px;font-size:17px}
-    .bar{padding-left:6px;padding-right:6px}
+    .bar{padding-left:7px;padding-right:7px;gap:3px}
   }
 </style>
 </head>
@@ -173,6 +174,9 @@
       </button>
       <button type="button" class="tab" role="tab" id="tab-reading" data-app="reading" aria-selected="false" aria-controls="pane-reading" tabindex="-1">
         <span class="ico" aria-hidden="true">📚</span><span>독서</span>
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-binder" data-app="binder" aria-selected="false" aria-controls="pane-binder" tabindex="-1">
+        <span class="ico" aria-hidden="true">📔</span><span>3P</span>
       </button>
     </div>
   </header>
@@ -216,6 +220,12 @@
       </div>
     </div>
 
+    <div class="pane" id="pane-binder" role="tabpanel" aria-labelledby="tab-binder" hidden>
+      <div class="pane-frame">
+        <iframe data-src="3p.html" title="3P 바인더"></iframe>
+      </div>
+    </div>
+
     <div class="boot" id="boot">
       <span class="boot-in"><i class="sp" aria-hidden="true"></i>불러오는 중…</span>
     </div>
@@ -226,11 +236,11 @@
 (function(){
   'use strict';
 
-  var APPS = ['assets', 'budget', 'weight', 'mindmap', 'reading'];
+  var APPS = ['assets', 'budget', 'weight', 'mindmap', 'reading', 'binder'];
   var TAB_KEY = 'yj.hub.tab.v1';
   var TITLE_KEY = 'yj.hub.reading.title.v1';
   var DEFAULT_TITLE = '나의 독서 리스트';
-  var loaded = { assets:false, budget:false, weight:false, mindmap:false, reading:false };
+  var loaded = { assets:false, budget:false, weight:false, mindmap:false, reading:false, binder:false };
 
   /* 각 앱 화면 안에서 이미 이 통합 화면에 있는 머리말은 감춥니다. 앱 기능은 그대로 둡니다. */
   var FRAME_CSS = {
@@ -238,7 +248,8 @@
     budget:  '.back{display:none !important}.topbar{display:none !important}',
     weight:  '',
     mindmap: '',
-    reading: '.eyebrow{display:none !important}h1{display:none !important}.app{padding-top:4px !important}.period{margin-top:0}'
+    reading: '.eyebrow{display:none !important}h1{display:none !important}.app{padding-top:4px !important}.period{margin-top:0}',
+    binder:  ''
   };
 
   function $(id){ return document.getElementById(id); }

@@ -382,6 +382,27 @@
     border:1px solid #F8E3B4;color:#8A5B00;font-size:11.5px;font-weight:700;line-height:1.55;
   }
 
+  /* ---------- 일간 항목 제목 고치기 ---------- */
+  .t-edit{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;
+    border:1px solid var(--line);background:#fff;color:#8A92AB;
+    display:grid;place-items:center;
+  }
+  .t-edit svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .t-edit:active{background:#F1F4FA;color:var(--ac)}
+  .priority .p-right{display:flex;align-items:center;gap:6px}
+  .priority .p-lab > [data-title-holder]{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .priority .t-edit{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.34);color:#fff}
+  .priority .t-edit:active{background:rgba(255,255,255,.34)}
+  .t-input-edit{
+    width:100%;min-width:0;min-height:34px;padding:0 8px;
+    border:1.5px solid var(--ac);border-radius:8px;background:#fff;color:var(--ink);
+    font-size:15px;font-weight:800;letter-spacing:-.01em;outline:none;
+  }
+  .priority .t-input-edit{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.22);color:#fff}
+  .priority .t-input-edit::placeholder{color:rgba(255,255,255,.72);font-weight:700}
+  .card-head h3{min-width:0}
+
   /* ---------- 토스트 ---------- */
   .toast{
     position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:80;
@@ -499,6 +520,34 @@
   ];
   var SUGGEST = ['건강','경제적 자립','성장','가족','감사','꾸준함'];
   var AREA_COLORS = ['#4C5FD5','#17907A','#C4822C','#B05285','#2E8C9E','#8A6BC4'];
+
+  /* 일간 항목 제목 — 직접 고쳐서 이 기기에 저장합니다 (바인더 기록과 별도 보관) */
+  var TITLE_LS = '3p.dayTitles.v1';
+  var TITLE_DEFAULT = {
+    top:      '오늘의 최우선 과제',
+    thirty:   '오늘의 30분을 어디에 쓸까?',
+    todos:    '오늘 할 일 · 기본 루틴',
+    gratitude:'오늘의 감사 · 회고 한 줄'
+  };
+  var TITLES = (function(){
+    var o = {};
+    Object.keys(TITLE_DEFAULT).forEach(function(k){ o[k] = TITLE_DEFAULT[k]; });
+    try{
+      var raw = JSON.parse(localStorage.getItem(TITLE_LS) || '{}') || {};
+      Object.keys(TITLE_DEFAULT).forEach(function(k){
+        if(typeof raw[k] === 'string' && raw[k].trim()) o[k] = raw[k].trim().slice(0,40);
+      });
+    }catch(e){}
+    return o;
+  })();
+  function saveTitles(){
+    try{ localStorage.setItem(TITLE_LS, JSON.stringify(TITLES)); }catch(e){}
+  }
+  function titleEditHTML(key){
+    return '<button type="button" class="t-edit" data-edit-title="' + key + '" aria-label="' + esc(TITLES[key]) + ' 제목 고치기">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l4 4"/></svg>'
+      + '</button>';
+  }
 
   /* =========================================================
      1. 저장 구조
@@ -1045,7 +1094,8 @@
       + (isToday ? '' : '<div class="today-row"><button class="chip-btn" type="button" id="todayBtn">오늘로 돌아가기</button></div>')
 
       + '<section class="priority' + (DD.topDone ? ' done' : '') + '" data-row>'
-      + '<div class="p-lab"><span style="background:none;padding:0">오늘의 최우선 과제</span><span>1개</span></div>'
+      + '<div class="p-lab"><span style="background:none;padding:0" data-title-holder="top">' + esc(TITLES.top) + '</span>'
+      + '<div class="p-right"><span>1개</span>' + titleEditHTML('top') + '</div></div>'
       + '<div class="p-row">'
       + '<button type="button" role="checkbox" class="check' + (DD.topDone ? ' on' : '') + '" data-check="top" aria-checked="' + (DD.topDone ? 'true' : 'false') + '" aria-label="최우선 과제 완료 표시"><span class="box"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.6l3.7 3.7L15.6 6.4"/></svg></span></button>'
       + '<input class="p-input" data-k="days.' + dk + '.top" value="' + esc(DD.top) + '" placeholder="이것 하나만 해도 오늘은 성공" aria-label="오늘의 최우선 과제">'
@@ -1053,13 +1103,13 @@
       + '</section>'
 
       + '<section class="card thirty">'
-      + '<div class="card-head"><h3>오늘의 30분을 어디에 쓸까?</h3></div>'
+      + '<div class="card-head"><h3 data-title-holder="thirty">' + esc(TITLES.thirty) + '</h3>' + titleEditHTML('thirty') + '</div>'
       + '<textarea class="field" rows="2" data-k="days.' + dk + '.thirty" placeholder="예) 저녁 9시, 코딩 수업 복습 30분">' + esc(DD.thirty) + '</textarea>'
       + '<p class="micro">30분을 미리 정해 두면, 하루가 그 일을 먼저 합니다.</p>'
       + '</section>'
 
       + '<section class="card">'
-      + '<div class="card-head"><h3>오늘 할 일 · 기본 루틴</h3>' + (DD.todos.length ? '<span class="hint" id="dayCount">' + done + '/' + DD.todos.length + '</span>' : '') + '</div>'
+      + '<div class="card-head"><h3 data-title-holder="todos">' + esc(TITLES.todos) + '</h3>' + (DD.todos.length ? '<span class="hint" id="dayCount">' + done + '/' + DD.todos.length + '</span>' : '') + titleEditHTML('todos') + '</div>'
       + (DD.todos.length
           ? '<div class="tasks" id="todoList">' + DD.todos.map(function(t, i){ return todoHTML(t, i, dk); }).join('') + '</div>'
           : '<p class="empty-note">오늘 할 일을 적어 두면 하나씩 지워 갈 수 있어요.</p><div class="tasks" id="todoList" hidden></div>')
@@ -1071,7 +1121,7 @@
       + '</section>'
 
       + '<section class="card">'
-      + '<div class="card-head"><h3>오늘의 감사 · 회고 한 줄</h3></div>'
+      + '<div class="card-head"><h3 data-title-holder="gratitude">' + esc(TITLES.gratitude) + '</h3>' + titleEditHTML('gratitude') + '</div>'
       + '<input class="field" data-k="days.' + dk + '.gratitude" value="' + esc(DD.gratitude) + '" placeholder="예) 30분을 지켰다. 내일도 그 시간에 하자">'
       + '</section>';
   }
@@ -1430,6 +1480,7 @@
     if((b = t.closest('[data-del-value]'))){ addValueDel(parseInt(b.getAttribute('data-del-value'),10)); return; }
     if((b = t.closest('[data-suggest]'))){ addValue(b.getAttribute('data-suggest')); return; }
     if((b = t.closest('[data-del-todo]'))){ delTodo(parseInt(b.getAttribute('data-del-todo'),10)); return; }
+    if((b = t.closest('[data-edit-title]'))){ startTitleEdit(b.getAttribute('data-edit-title')); return; }
     if(t.closest('#copyTodos')){ copyTodos(); return; }
     if(t.closest('#settingsBtn')){ openSheet(); return; }
     if(t.closest('#closeSheet') || t.closest('#scrim')){ closeSheet(); return; }
@@ -1457,6 +1508,40 @@
     save();
     paintValues();
     scheduleBanner();
+  }
+
+  /* ---------- 일간 항목 제목 고치기 ---------- */
+  function startTitleEdit(key){
+    if(!TITLE_DEFAULT.hasOwnProperty(key)) return;
+    var holder = document.querySelector('[data-title-holder="' + key + '"]');
+    if(!holder) return;
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 't-input-edit';
+    input.value = TITLES[key];
+    input.maxLength = 40;
+    input.setAttribute('enterkeyhint', 'done');
+    input.setAttribute('aria-label', '항목 제목');
+    holder.textContent = '';
+    holder.appendChild(input);
+    try{ input.focus(); input.select(); }catch(e){}
+    var closed = false;
+    function finish(ok){
+      if(closed) return;
+      closed = true;
+      if(ok){
+        var v = String(input.value || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+        TITLES[key] = v || TITLE_DEFAULT[key];
+        saveTitles();
+      }
+      render();
+      if(ok) toast('제목을 저장했어요');
+    }
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); finish(true); }
+      else if(e.key === 'Escape'){ e.preventDefault(); finish(false); }
+    });
+    input.addEventListener('blur', function(){ finish(true); });
   }
 
   $('fileInput').addEventListener('change', function(){
