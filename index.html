@@ -7,23 +7,23 @@
 <meta name="theme-color" content="#F2F5FB">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="자기경영 도구">
+<meta name="apple-mobile-web-app-title" content="통합 기록장">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="나의 자기경영 도구 모음 — 여섯 앱 통합 기록장, 3P 바인더, 루틴 체크리스트, 독서 리스트, 몸무게 관리, 마인드맵 노트, 월간 가계부, 월간 자산 관리, 12주 실행 플래너">
-<title>나의 자기경영 도구</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322B573'/%3E%3Cpath d='M19 33.5l9 9 17-19' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content="나의 자기경영 도구 — 월간 자산관리·가계부·몸무게·마인드맵·독서·3P를 한 화면에서 쓰는 통합 기록장.">
+<title>통합 기록장 · 나의 자기경영 도구</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232B3C79'/%3E%3Cg fill='white'%3E%3Crect x='11' y='32' width='8' height='20' rx='2.4'/%3E%3Crect x='25' y='22' width='8' height='30' rx='2.4'/%3E%3Crect x='39' y='13' width='8' height='39' rx='2.4'/%3E%3Crect x='51' y='9' width='4' height='43' rx='2'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#F2F5FB;
     --card:#FFFFFF;
-    --ink:#1F2438;
-    --ink2:#5F6884;
-    --ink3:#98A0B8;
-    --line:#E7EBF4;
-    --ac:#22B573;
-    --acs:#E9F8F0;
-    --shadow:0 8px 22px rgba(31,36,56,.06);
-    --radius:20px;
+    --ink:#1B2333;
+    --ink2:#5A6478;
+    --ink3:#98A2B6;
+    --line:#E6EAF2;
+    --brand:#2B3C79;
+    --brand-soft:#E9EDF9;
+    --shadow:0 10px 26px rgba(27,35,51,.07);
+    --radius:22px;
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body{ margin:0; padding:0; }
@@ -31,177 +31,101 @@
     background:var(--bg);
     color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,"Segoe UI",Roboto,sans-serif;
-    line-height:1.5;
+    line-height:1.55;
     -webkit-text-size-adjust:100%;
     padding:0 16px calc(40px + env(safe-area-inset-bottom));
   }
   .wrap{ max-width:560px; margin:0 auto; }
-  header{ padding:calc(28px + env(safe-area-inset-top)) 4px 18px; }
+  header{ padding:calc(30px + env(safe-area-inset-top)) 4px 20px; }
   .over{
-    font-size:11px; letter-spacing:.14em; font-weight:700; color:var(--ac);
+    font-size:11px; letter-spacing:.14em; font-weight:700; color:var(--brand);
     text-transform:uppercase; margin:0 0 8px;
   }
   h1{ font-size:25px; line-height:1.25; margin:0 0 8px; letter-spacing:-.02em; }
   .sub{ margin:0; font-size:14px; color:var(--ink2); }
-  .count{
-    display:inline-flex; align-items:center; gap:5px; margin-top:14px;
-    background:var(--acs); color:#178A57; font-size:12px; font-weight:700;
-    padding:6px 11px; border-radius:999px;
-  }
-  ul.apps{ list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:10px; }
-  ul.apps li{ margin:0; }
+
   a.app{
-    display:flex; align-items:center; gap:14px;
+    display:block; text-decoration:none; color:inherit;
     background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:16px; text-decoration:none; color:inherit;
-    box-shadow:var(--shadow); transition:transform .12s ease;
+    padding:18px; box-shadow:var(--shadow);
+    transition:transform .12s ease;
   }
   a.app:active{ transform:scale(.985); }
+  .app-top{ display:flex; align-items:center; gap:14px; }
   .glyph{
-    flex:0 0 auto; width:46px; height:46px; border-radius:14px;
-    display:flex; align-items:center; justify-content:center;
-    font-size:20px; font-weight:800; letter-spacing:-.02em;
+    flex:0 0 auto; width:50px; height:50px; border-radius:15px;
+    display:grid; place-items:center;
+    background:linear-gradient(140deg,#E4F6EC 0%,#E6EAF8 100%);
+    color:#1E7A5F; font-size:21px; font-weight:800; letter-spacing:-.02em;
   }
   .txt{ flex:1 1 auto; min-width:0; }
-  .name{ display:block; font-size:16px; font-weight:700; letter-spacing:-.01em; }
-  .desc{ display:block; font-size:13px; color:var(--ink2); margin-top:2px; }
-  .arrow{ flex:0 0 auto; color:var(--ink3); font-size:18px; }
-  .g0{ background:linear-gradient(140deg,#E4F6EC 0%,#E6EAF8 100%); color:#1E7A5F; }
-  .g1{ background:#E9F8F0; color:#178A57; }
-  .g2{ background:#E9F8F0; color:#178A57; }
-  .g3{ background:#E6F1EC; color:#2E6B5E; }
-  .g4{ background:#E8F1F8; color:#1E6091; }
-  .g5{ background:#E7F0E9; color:#2E6B57; }
-  .g6{ background:#FDF2E1; color:#96631A; }
-  .g8{ background:#E5E8F4; color:#26305C; }
-  .g7{ background:#E8EAF6; color:#2A3468; }
+  .name{ display:block; font-size:17px; font-weight:800; letter-spacing:-.02em; }
+  .desc{ display:block; font-size:13px; color:var(--ink2); margin-top:3px; }
+  .arrow{ flex:0 0 auto; color:var(--ink3); font-size:20px; }
+  ul.tabs{ list-style:none; margin:14px 0 0; padding:14px 0 0; border-top:1px solid var(--line);
+    display:flex; flex-wrap:wrap; gap:7px; }
+  ul.tabs li{
+    font-size:12px; font-weight:700; color:var(--brand);
+    background:var(--brand-soft); border-radius:999px; padding:5px 11px;
+  }
+  .go{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    margin-top:14px; height:46px; border-radius:14px;
+    background:var(--brand); color:#fff; font-size:15px; font-weight:800; letter-spacing:-.01em;
+  }
   section.install{
-    margin-top:22px; background:var(--card); border:1px solid var(--line);
-    border-radius:var(--radius); padding:16px 16px 6px; box-shadow:var(--shadow);
+    margin-top:18px; background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); padding:16px 16px 8px; box-shadow:var(--shadow);
   }
   section.install h2{ font-size:13px; margin:0 0 10px; color:var(--ink); letter-spacing:-.01em; }
   ol.steps{ margin:0 0 10px; padding-left:18px; font-size:13px; color:var(--ink2); }
   ol.steps li{ margin:0 0 6px; }
   ol.steps b{ color:var(--ink); font-weight:700; }
   .note{
-    margin:16px 4px 0; font-size:12px; color:var(--ink3); line-height:1.6;
+    margin:16px 4px 0; font-size:12px; color:var(--ink3); line-height:1.65;
   }
-  footer{ margin:22px 4px 0; font-size:11.5px; color:var(--ink3); text-align:center; }
+  footer{ margin:20px 4px 0; font-size:11.5px; color:var(--ink3); text-align:center; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <p class="over">Self Management</p>
-    <h1>나의 자기경영 도구</h1>
-    <p class="sub">매일 쓰는 아홉 개의 앱을 한 곳에 모았습니다.</p>
-    <span class="count">● 9개 앱 · 홈 화면에 추가해서 쓰세요</span>
+    <h1>통합 기록장</h1>
+    <p class="sub">여섯 개의 기록장을 한 화면에서 탭으로 오갑니다.</p>
   </header>
 
-  <ul class="apps">
-    <li>
-      <a class="app" href="hub.html">
-        <span class="glyph g0">₩</span>
-        <span class="txt">
-          <span class="name">통합 기록장 (여섯 앱)</span>
-          <span class="desc">자산관리 · 가계부 · 몸무게 · 마인드맵 · 독서 · 3P를 탭으로</span>
-        </span>
-        <span class="arrow">›</span>
-      </a>
-    </li>
-    <li>
-      <a class="app" href="3p.html">
-        <span class="glyph g1">3P</span>
-        <span class="txt">
-          <span class="name">3P 바인더</span>
-          <span class="desc">평생 → 연간 → 월간 → 주간 → 일간</span>
-        </span>
-        <span class="arrow">›</span>
-      </a>
-    </li>
-    <li>
-      <a class="app" href="routine.html">
-        <span class="glyph g2">✓</span>
-        <span class="txt">
-          <span class="name">루틴 체크리스트</span>
-          <span class="desc">매일의 루틴을 체크하고 흐름을 봅니다</span>
-        </span>
-        <span class="arrow">›</span>
-      </a>
-    </li>
-    <li>
-      <a class="app" href="books.html">
-        <span class="glyph g3">冊</span>
-        <span class="txt">
-          <span class="name">1년 50권 독서</span>
-          <span class="desc">읽은 책을 기록하는 50권 체크리스트</span>
-        </span>
-        <span class="arrow">›</span>
-      </a>
-    </li>
-    <li>
-      <a class="app" href="weight.html">
-        <span class="glyph g4">kg</span>
-        <span class="txt">
-          <span class="name">몸무게 관리</span>
-          <span class="desc">목표 체중까지 그래프로 기록</span>
-        </span>
-        <span class="arrow">›</span>
-      </a>
-    </li>
-    <li>
-      <a class="app" href="mindmap.html">
-        <span class="glyph g5">✳</span>
-        <span class="txt">
-          <span class="name">마인드맵 노트</span>
-          <span class="desc">생각을 가지로 뻗어 정리합니다</span>
-        </span>
-        <span class="arrow">›</span>
-      </a>
-    </li>
-    <li>
-      <a class="app" href="budget.html">
-        <span class="glyph g6">₩</span>
-        <span class="txt">
-          <span class="name">월간 가계부</span>
-          <span class="desc">수입·지출·남은 금액을 한눈에</span>
-        </span>
-        <span class="arrow">›</span>
-      </a>
-    </li>
-    <li>
-      <a class="app" href="assets.html">
-        <span class="glyph g8">▲</span>
-        <span class="txt">
-          <span class="name">월간 자산 관리</span>
-          <span class="desc">순자산과 자산 구성을 매달 기록</span>
-        </span>
-        <span class="arrow">›</span>
-      </a>
-    </li>
-    <li>
-      <a class="app" href="12week.html">
-        <span class="glyph g7">12</span>
-        <span class="txt">
-          <span class="name">위대한 12주 실행 플래너</span>
-          <span class="desc">12주 설계 · 주간 실행표 · 85% 점수판</span>
-        </span>
-        <span class="arrow">›</span>
-      </a>
-    </li>
-  </ul>
+  <a class="app" href="hub.html">
+    <span class="app-top">
+      <span class="glyph">₩</span>
+      <span class="txt">
+        <span class="name">나의 자기경영 기록장</span>
+        <span class="desc">자산관리 · 가계부 · 몸무게 · 마인드맵 · 독서 · 3P</span>
+      </span>
+      <span class="arrow">›</span>
+    </span>
+    <ul class="tabs">
+      <li>💎 자산관리</li>
+      <li>📒 가계부</li>
+      <li>⚖️ 몸무게</li>
+      <li>🧠 마인드맵</li>
+      <li>📚 독서</li>
+      <li>📔 3P</li>
+    </ul>
+    <span class="go">기록장 열기 →</span>
+  </a>
 
   <section class="install">
-    <h2>홈 화면에 추가하는 방법 (안드로이드 크롬)</h2>
+    <h2>홈 화면에 추가하는 방법 (안드로이드 삼성 인터넷)</h2>
     <ol class="steps">
-      <li>아래 앱을 열고 오른쪽 위 <b>⋮</b> 메뉴를 누릅니다.</li>
-      <li><b>홈 화면에 추가</b>를 선택합니다.</li>
-      <li>이름을 확인하고 <b>추가</b>를 누르면 아이콘이 생깁니다.</li>
+      <li>위 <b>기록장 열기</b>를 눌러 기록장을 엽니다.</li>
+      <li>오른쪽 아래 <b>≡</b> 메뉴에서 <b>현재 페이지 추가</b>를 고릅니다.</li>
+      <li><b>홈 화면</b>을 선택하고 이름을 확인한 뒤 <b>추가</b>를 누릅니다.</li>
     </ol>
   </section>
 
   <p class="note">
-    기록은 각 앱의 브라우저 저장소에 이 기기 안에서만 저장됩니다. 서버로 보내지 않으며, 브라우저 데이터를 지우면 함께 지워집니다.
+    기록은 이 기기의 브라우저 저장소에만 저장됩니다. 서버로 보내지 않으며, 브라우저 데이터를 지우면 함께 지워집니다.
   </p>
 
   <footer>나의 자기경영 도구 · 2026</footer>
