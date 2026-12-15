@@ -93,6 +93,69 @@
   }
   .tab[aria-selected="true"] .ico{opacity:1}
 
+  /* ---------- 전체 백업 · 불러오기 ---------- */
+  .bk{
+    flex:none;width:30px;height:30px;border-radius:9px;
+    display:grid;place-items:center;
+    font-size:15px;line-height:1;color:#7C879C;
+    background:#EDF1F7;
+    transition:background .15s ease,color .15s ease,transform .12s ease;
+  }
+  .bk:active{background:#E1E7F1;color:var(--brand);transform:scale(.94)}
+
+  .bkwrap{
+    position:fixed;inset:0;z-index:60;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+    background:rgba(24,32,48,.34);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  }
+  .bkwrap[hidden]{display:none}
+  .bkcard{
+    width:100%;max-width:352px;
+    background:#fff;border-radius:18px;
+    padding:18px 18px 16px;
+    box-shadow:0 22px 60px rgba(20,30,52,.28);
+    animation:bkIn .16s ease-out;
+  }
+  @keyframes bkIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+  .bkhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .bkhead h2{flex:1 1 auto;min-width:0;margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+  .bkx{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;color:#9AA5B8;background:#F2F5F9}
+  .bkx:active{background:#E7ECF4;color:var(--ink)}
+  .bkdesc{margin:0 0 12px;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+  .bkbtn{
+    width:100%;display:flex;align-items:center;gap:9px;
+    padding:12px 14px;border-radius:12px;
+    font-size:13.5px;font-weight:800;letter-spacing:-.02em;
+    background:#F4F7FB;color:var(--ink);
+    border:1px solid #E6EBF3;
+    text-align:left;
+    transition:background .14s ease,border-color .14s ease;
+  }
+  .bkbtn + .bkbtn{margin-top:8px}
+  .bkbtn:active{background:#EAF0F8}
+  .bkbtn.primary{background:var(--brand);border-color:transparent;color:#fff}
+  .bkbtn.primary:active{opacity:.9}
+  .bkbtn .bi{flex:none;font-size:15px;line-height:1}
+  .bknote{margin:11px 0 0;font-size:11.5px;line-height:1.5;color:#98A2B6}
+  .bkmsg{margin:9px 0 0;font-size:12px;font-weight:700;line-height:1.5;color:#2F7D62}
+  .bkmsg:empty{display:none}
+  .bkmsg.err{color:#C0392B}
+
+  .bktoast{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);
+    transform:translate(-50%,14px);
+    z-index:70;max-width:calc(100% - 36px);
+    padding:11px 16px;border-radius:13px;
+    background:rgba(27,35,51,.94);color:#fff;
+    font-size:12.5px;font-weight:700;line-height:1.4;letter-spacing:-.02em;
+    box-shadow:0 10px 28px rgba(15,22,38,.3);
+    opacity:0;pointer-events:none;
+    transition:opacity .18s ease,transform .18s ease;
+  }
+  .bktoast.on{opacity:1;transform:translate(-50%,0)}
+
   /* ---------- 화면 ---------- */
   .stage{position:relative;flex:1 1 auto;min-height:0;background:var(--paper);transition:background .2s ease}
   .pane{position:absolute;inset:0;display:flex;flex-direction:column}
@@ -151,6 +214,13 @@
     .tab .ico{font-size:11.5px}
     .home{width:22px;font-size:17px}
     .bar{padding-left:7px;padding-right:7px;gap:3px}
+    .bk{width:27px;height:27px;border-radius:8px;font-size:13.5px}
+  }
+  @media (max-width:340px){
+    .tab{font-size:8.5px;letter-spacing:-.07em}
+    .tab .ico{font-size:11px}
+    .bar{gap:2px;padding-left:6px;padding-right:6px}
+    .bk{width:25px;height:25px;font-size:12.5px}
   }
 </style>
 </head>
@@ -179,6 +249,7 @@
         <span class="ico" aria-hidden="true">📔</span><span>3P</span>
       </button>
     </div>
+    <button type="button" class="bk" id="bkOpen" aria-label="전체 백업 · 불러오기" title="전체 백업 · 불러오기"><span aria-hidden="true">💾</span></button>
   </header>
 
   <main class="stage" id="stage">
@@ -230,6 +301,23 @@
       <span class="boot-in"><i class="sp" aria-hidden="true"></i>불러오는 중…</span>
     </div>
   </main>
+
+  <div class="bkwrap" id="bkWrap" hidden>
+    <div class="bkcard" role="dialog" aria-modal="true" aria-labelledby="bkTitle" aria-describedby="bkInfo">
+      <div class="bkhead">
+        <h2 id="bkTitle">전체 백업 · 불러오기</h2>
+        <button type="button" class="bkx" id="bkClose" aria-label="닫기">✕</button>
+      </div>
+      <p class="bkdesc" id="bkInfo">여섯 탭의 기록을 파일 하나로 저장합니다.</p>
+      <button type="button" class="bkbtn primary" id="bkSave"><span class="bi" aria-hidden="true">💾</span><span>전체 백업 저장</span></button>
+      <button type="button" class="bkbtn" id="bkLoad"><span class="bi" aria-hidden="true">📂</span><span>백업 파일 불러오기</span></button>
+      <p class="bknote">불러오면 지금 이 기기에 있는 기록을 덮어씁니다. 먼저 백업해 두면 안전해요.</p>
+      <p class="bkmsg" id="bkMsg" role="status" aria-live="polite"></p>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+
+  <div class="bktoast" id="bkToast" role="status" aria-live="polite"></div>
 </div>
 
 <script>
@@ -386,9 +474,201 @@
     titleInput.addEventListener('blur', function(){ endTitleEdit(true); });
   }
 
+  /* ---------- 전체 백업 · 불러오기 ----------
+     localStorage에 저장된 여섯 앱의 기록을 파일 하나로 저장하고,
+     그 파일로 다시 되돌립니다. 앱들의 저장 키는 그대로 두고 건드리지 않습니다. */
+  var BK_APP = 'tonghap-hub-backup';
+  var BK_SKIP = /^__/;                            /* __wtest__ · __mn_test__ 같은 임시 테스트 키는 빼고 저장합니다 */
+  var BK_PENDING = 'yj.hub.restore.pending.v1';   /* 새로고침을 건너 불러온 기록을 넘기는 임시 값(앱 저장 키가 아니라 sessionStorage) */
+  var BK_DONE = 'yj.hub.restore.done.v1';
+  var bkTimer = null;
+
+  function bkKeys(){
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && !BK_SKIP.test(k)) out.push(k);
+      }
+    } catch (e) {}
+    return out.sort();
+  }
+
+  function bkPayload(){
+    var data = {}, n = 0, keys = bkKeys();
+    for (var i = 0; i < keys.length; i++){
+      var v = null;
+      try { v = localStorage.getItem(keys[i]); } catch (e) { v = null; }
+      if (v === null) continue;
+      data[keys[i]] = v;
+      n++;
+    }
+    return { n: n, data: data };
+  }
+
+  function bkStamp(){
+    var d = new Date();
+    function p(x){ return (x < 10 ? '0' : '') + x; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  function bkMsg(text, isErr){
+    var el = $('bkMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'bkmsg' + (isErr ? ' err' : '');
+  }
+
+  function bkToast(text, ms){
+    var el = $('bkToast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('on');
+    clearTimeout(bkTimer);
+    bkTimer = setTimeout(function(){ el.classList.remove('on'); }, ms || 3200);
+  }
+
+  function bkDownload(name, text){
+    var url = URL.createObjectURL(new Blob([text], { type:'application/json;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 2000);
+  }
+
+  function bkSave(){
+    var got = bkPayload();
+    if (!got.n){ bkMsg('아직 저장된 기록이 없어서 백업할 내용이 없어요', true); return; }
+    var payload = { app: BK_APP, version: 1, exportedAt: new Date().toISOString(), data: got.data };
+    var name = '통합기록장_전체백업_' + bkStamp() + '.json';
+    try {
+      bkDownload(name, JSON.stringify(payload, null, 2));
+    } catch (e) {
+      bkMsg('파일을 만들지 못했어요. 잠시 뒤 다시 해 주세요', true);
+      return;
+    }
+    bkMsg(got.n + '개 항목 백업 파일을 만들었어요');
+    bkToast(got.n + '개 항목 백업 파일을 만들었어요');
+  }
+
+  /* 백업 파일의 data를 실제로 이 기기에 저장합니다. 저장한 항목 수를 돌려줍니다. */
+  function bkWrite(data){
+    var keys = [], n = 0, i;
+    try { keys = Object.keys(data || {}); } catch (e) { keys = []; }
+    for (i = 0; i < keys.length; i++){
+      var k = keys[i], v = data[k];
+      if (!k || BK_SKIP.test(k)) continue;
+      if (v === null || v === undefined) continue;
+      if (typeof v !== 'string'){
+        if (typeof v === 'object'){ try { v = JSON.stringify(v); } catch (e) { continue; } }
+        else v = String(v);
+      }
+      try { localStorage.setItem(k, v); n++; } catch (e) {}
+    }
+    return n;
+  }
+
+  function bkLoad(file){
+    if (!file) return;
+    bkMsg('파일을 확인하는 중이에요…');
+    var reader = new FileReader();
+    reader.onload = function(){
+      var parsed = null;
+      try { parsed = JSON.parse(String(reader.result)); } catch (e) { parsed = null; }
+      if (!parsed || typeof parsed !== 'object' || Object.prototype.toString.call(parsed) === '[object Array]'){
+        bkMsg('이 파일은 백업 파일이 아니에요. 통합 기록장에서 만든 .json 파일을 골라 주세요', true);
+        return;
+      }
+      if (parsed.app !== BK_APP){
+        bkMsg('통합 기록장 전체 백업 파일이 아니에요', true);
+        return;
+      }
+      var data = parsed.data;
+      if (!data || typeof data !== 'object' || Object.prototype.toString.call(data) === '[object Array]'){
+        bkMsg('백업 파일 안에 기록(data)이 없어요', true);
+        return;
+      }
+      var ks = Object.keys(data), usable = 0;
+      for (var i = 0; i < ks.length; i++){
+        if (!BK_SKIP.test(ks[i]) && data[ks[i]] != null) usable++;
+      }
+      if (!usable){ bkMsg('불러올 기록이 비어 있어요', true); return; }
+      if (!confirm('백업 파일의 기록을 불러올까요?\n지금 이 기기에 있는 기록은 덮어씁니다.')){ bkMsg(''); return; }
+
+      /* 앱 화면이 닫힐 때 예전 값을 다시 저장해 덮어쓰는 것을 막기 위해
+         ① 바로 저장하고 ② 새로고침이 끝난 뒤 한 번 더 저장합니다. */
+      bkWrite(data);
+      try { sessionStorage.setItem(BK_PENDING, JSON.stringify({ data: data, n: usable })); } catch (e) {}
+      bkMsg(usable + '개 항목을 불러오는 중이에요…');
+      setTimeout(function(){ location.reload(); }, 240);
+    };
+    reader.onerror = function(){ bkMsg('파일을 읽지 못했어요', true); };
+    reader.readAsText(file);
+  }
+
+  /* 새로고침 뒤 시작할 때, 넘겨받은 기록을 앱 화면이 열리기 전에 먼저 저장합니다. */
+  function bkApplyPending(){
+    var raw = null;
+    try { raw = sessionStorage.getItem(BK_PENDING); } catch (e) { raw = null; }
+    if (!raw) return;
+    try { sessionStorage.removeItem(BK_PENDING); } catch (e) {}
+    var pend = null;
+    try { pend = JSON.parse(raw); } catch (e) { pend = null; }
+    if (!pend || !pend.data) return;
+    var n = bkWrite(pend.data);
+    if (n) { try { sessionStorage.setItem(BK_DONE, String(n)); } catch (e) {} }
+  }
+
+  function bkShowDone(){
+    var raw = null;
+    try { raw = sessionStorage.getItem(BK_DONE); } catch (e) { raw = null; }
+    if (!raw) return;
+    try { sessionStorage.removeItem(BK_DONE); } catch (e) {}
+    var n = parseInt(raw, 10) || 0;
+    bkToast(n ? ('백업을 불러왔어요 · ' + n + '개 항목') : '백업을 불러왔어요', 3600);
+  }
+
+  function bindBackup(){
+    var wrap = $('bkWrap'), input = $('bkFile');
+    if (!wrap || !input) return;
+
+    function open(){
+      var n = bkKeys().length;
+      var info = $('bkInfo');
+      if (info){
+        info.textContent = n
+          ? '이 기기에 저장된 기록 ' + n + '개 항목을 파일 하나로 저장하거나, 저장했던 파일로 되돌립니다.'
+          : '여섯 탭의 기록을 파일 하나로 저장합니다. 되돌릴 파일이 있으면 불러올 수도 있어요.';
+      }
+      bkMsg('');
+      wrap.hidden = false;
+      try { $('bkSave').focus(); } catch (e) {}
+    }
+    function close(){ wrap.hidden = true; }
+
+    $('bkOpen').addEventListener('click', open);
+    $('bkClose').addEventListener('click', close);
+    wrap.addEventListener('click', function(e){ if (e.target === wrap) close(); });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && !wrap.hidden) close();
+    });
+    $('bkSave').addEventListener('click', bkSave);
+    $('bkLoad').addEventListener('click', function(){ input.click(); });
+    input.addEventListener('change', function(){
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (f) bkLoad(f);
+    });
+  }
+
   /* ---------- 시작 ---------- */
   function start(){
+    bkApplyPending();
     bindTitle();
+    bindBackup();
 
     APPS.forEach(function(a){
       $('tab-' + a).addEventListener('click', function(){
@@ -430,6 +710,7 @@
       } catch (e) {}
     }
     activate(first, { remember:false });
+    bkShowDone();
   }
 
   if (document.readyState === 'loading') {
