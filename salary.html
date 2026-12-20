@@ -426,7 +426,7 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
     d = d.replace(/^0+(?=\d)/, '');
     return Number(d).toLocaleString('ko-KR');
   }
-  function num(n){ return Number(n).toLocaleString('ko-KR'); }
+  function num(n){ n = Number(n); if (n === 0) n = 0; return n.toLocaleString('ko-KR'); }
   function won(n){ return num(n) + '원'; }
 
   /* ---------- 저장소 ---------- */
@@ -473,7 +473,7 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
     var paid = toInt(cur.paidLeave);
     var workAmt = daily * work;
     var expAmt = expense * expDays;
-    var leaveAmt = -(expense * leave);
+    var leaveAmt = (expense * leave) === 0 ? 0 : -(expense * leave);
     var weeklyAmt = daily * weekly;
     var paidAmt = daily * paid;
     var gross = workAmt + expAmt + leaveAmt + weeklyAmt + paidAmt;
