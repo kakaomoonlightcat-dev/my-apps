@@ -75,14 +75,23 @@ h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-0.02em}
 }
 #netPay{font-size:clamp(40px,11.5vw,50px);line-height:1.15}
 .hero-amount .won{font-size:22px;font-weight:700}
-.hero-meta{
-  display:flex;justify-content:space-between;gap:10px;
-  background:rgba(255,255,255,.17);border-radius:14px;padding:10px 14px;font-size:14px;
+.hero-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
 }
-.hero-meta div{display:flex;flex-direction:column;gap:1px}
-.hero-meta div:last-child{text-align:right}
-.hero-meta span{opacity:.85}
-.hero-meta strong{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.hcell{
+  display:flex;flex-direction:column;gap:1px;min-width:0;
+  background:rgba(255,255,255,.16);border-radius:14px;padding:9px 12px 10px;
+}
+.hcell span{font-size:13px;font-weight:600;opacity:.88;white-space:nowrap}
+.hcell strong{
+  font-size:clamp(15px,4.3vw,17px);font-weight:800;
+  font-variant-numeric:tabular-nums;letter-spacing:-0.01em;white-space:nowrap;
+}
+.hcell.hi{background:rgba(255,255,255,.28)}
+.row-tag{
+  font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);
+  padding:2px 8px;border-radius:999px;white-space:nowrap;
+}
 
 /* 카드 */
 .card{
@@ -215,9 +224,11 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
   <section class="hero" id="hero" aria-live="polite">
     <div class="hero-label">실수령액</div>
     <div class="hero-amount"><span id="netPay">0</span><span class="won">원</span></div>
-    <div class="hero-meta">
-      <div><span>급여 (세전)</span><strong id="grossPay">0원</strong></div>
-      <div><span>공제 합계</span><strong id="deductTotal">0원</strong></div>
+    <div class="hero-grid">
+      <div class="hcell"><span>근무·수당</span><strong id="subTotal">0원</strong></div>
+      <div class="hcell"><span>성과급</span><strong id="bonusTotal">0원</strong></div>
+      <div class="hcell hi"><span>총 급여 (세전)</span><strong id="grossPay">0원</strong></div>
+      <div class="hcell"><span>공제 합계</span><strong id="deductTotal">0원</strong></div>
     </div>
   </section>
 
@@ -247,7 +258,7 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
   <section class="card" id="payCard">
     <div class="card-head">
       <h2>근무 · 수당</h2>
-      <span class="card-note">일수만 넣어 주세요</span>
+      <span class="card-note">일수·성과급을 넣어 주세요</span>
     </div>
 
     <div class="row first">
@@ -322,6 +333,23 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
         <span class="formula" id="paidFormula"></span>
       </div>
     </div>
+
+    <div class="row">
+      <div class="row-top">
+        <div class="row-title">
+          <label class="row-label" for="bonus">성과급</label>
+          <span class="row-tag">분기별</span>
+        </div>
+        <span class="row-amount" id="bonusAmt">0원</span>
+      </div>
+      <div class="row-bottom">
+        <div class="input-wrap">
+          <input id="bonus" data-field="bonus" data-kind="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="성과급">
+          <span class="unit">원</span>
+        </div>
+        <span class="formula">3개월에 한 번, 받는 달에만 입력</span>
+      </div>
+    </div>
   </section>
 
   <section class="card" id="deductCard">
@@ -392,11 +420,11 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
   var LTC_RATE = 0.1314;
   var EXAMPLE = {
     workDays: '21', expenseDays: '21', expenseAuto: true,
-    monthlyLeave: '2', weeklyPay: '4', paidLeave: '0',
+    monthlyLeave: '2', weeklyPay: '4', paidLeave: '0', bonus: '0',
     pension: '82360', health: '59230', ltc: '7780'
   };
   var DAY_FIELDS = ['workDays', 'expenseDays', 'monthlyLeave', 'weeklyPay', 'paidLeave'];
-  var AMOUNT_FIELDS = ['pension', 'health', 'ltc'];
+  var AMOUNT_FIELDS = ['bonus', 'pension', 'health', 'ltc'];
 
   function $(id){ return document.getElementById(id); }
 
@@ -411,7 +439,7 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
   function emptyMonth(){
     return {
       workDays: '', expenseDays: '', expenseAuto: true,
-      monthlyLeave: '', weeklyPay: '', paidLeave: '',
+      monthlyLeave: '', weeklyPay: '', paidLeave: '', bonus: '',
       pension: '', health: '', ltc: ''
     };
   }
@@ -476,14 +504,17 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
     var leaveAmt = (expense * leave) === 0 ? 0 : -(expense * leave);
     var weeklyAmt = daily * weekly;
     var paidAmt = daily * paid;
-    var gross = workAmt + expAmt + leaveAmt + weeklyAmt + paidAmt;
+    var sub = workAmt + expAmt + leaveAmt + weeklyAmt + paidAmt;
+    var bonus = toInt(cur.bonus);
+    var gross = sub + bonus;
     var pension = toInt(cur.pension);
     var health = toInt(cur.health);
     var ltc = toInt(cur.ltc);
     var deduct = pension + health + ltc;
     return {
       daily: daily, expense: expense, work: work, expDays: expDays, leave: leave, weekly: weekly, paid: paid,
-      workAmt: workAmt, expAmt: expAmt, leaveAmt: leaveAmt, weeklyAmt: weeklyAmt, paidAmt: paidAmt, gross: gross,
+      workAmt: workAmt, expAmt: expAmt, leaveAmt: leaveAmt, weeklyAmt: weeklyAmt, paidAmt: paidAmt,
+      sub: sub, bonus: bonus, gross: gross,
       pension: pension, health: health, ltc: ltc, deduct: deduct, net: gross - deduct
     };
   }
@@ -508,7 +539,11 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
     $('paidAmt').textContent = won(c.paidAmt);
     $('paidFormula').textContent = num(c.daily) + '원 × ' + num(c.paid) + '일';
 
+    $('bonusAmt').textContent = won(c.bonus);
+
     $('netPay').textContent = num(c.net);
+    $('subTotal').textContent = won(c.sub);
+    $('bonusTotal').textContent = won(c.bonus);
     $('grossPay').textContent = won(c.gross);
     $('deductTotal').textContent = won(c.deduct);
     $('deductInline').textContent = won(c.deduct);
@@ -728,7 +763,10 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
       '· 월차사용 ' + num(c.leave) + '일: ' + won(c.leaveAmt),
       '· 주차수당 ' + num(c.weekly) + '일: ' + won(c.weeklyAmt),
       '· 유급휴가수당 ' + num(c.paid) + '일: ' + won(c.paidAmt),
-      '급여(세전): ' + won(c.gross),
+      '· 성과급: ' + won(c.bonus),
+      '',
+      '근무·수당 합계: ' + won(c.sub),
+      '총 급여(세전): ' + won(c.gross) + ' (근무·수당 ' + won(c.sub) + ' + 성과급 ' + won(c.bonus) + ')',
       '',
       '· 국민연금: ' + won(c.pension),
       '· 건강보험료: ' + won(c.health),
