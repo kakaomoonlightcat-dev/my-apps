@@ -258,7 +258,7 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
   <section class="card" id="payCard">
     <div class="card-head">
       <h2>근무 · 수당</h2>
-      <span class="card-note">일수·성과급을 넣어 주세요</span>
+      <span class="card-note">일수·시간·성과급을 넣어 주세요</span>
     </div>
 
     <div class="row first">
@@ -303,6 +303,20 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
           <span class="unit">일</span>
         </div>
         <span class="formula" id="leaveFormula"></span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="row-top">
+        <label class="row-label" for="earlyLeave">조퇴 시간</label>
+        <span class="row-amount" id="earlyAmt">0원</span>
+      </div>
+      <div class="row-bottom">
+        <div class="input-wrap">
+          <input id="earlyLeave" data-field="earlyLeave" data-kind="hours" type="text" inputmode="decimal" autocomplete="off" placeholder="0" step="0.5" min="0" aria-label="조퇴 시간">
+          <span class="unit">시간</span>
+        </div>
+        <span class="formula" id="earlyFormula">일급 ÷ 8 = 시간당 0원</span>
       </div>
     </div>
 
@@ -420,10 +434,11 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
   var LTC_RATE = 0.1314;
   var EXAMPLE = {
     workDays: '21', expenseDays: '21', expenseAuto: true,
-    monthlyLeave: '2', weeklyPay: '4', paidLeave: '0', bonus: '0',
+    monthlyLeave: '2', earlyLeave: '0', weeklyPay: '4', paidLeave: '0', bonus: '0',
     pension: '82360', health: '59230', ltc: '7780'
   };
   var DAY_FIELDS = ['workDays', 'expenseDays', 'monthlyLeave', 'weeklyPay', 'paidLeave'];
+  var HOUR_FIELDS = ['earlyLeave'];
   var AMOUNT_FIELDS = ['bonus', 'pension', 'health', 'ltc'];
 
   function $(id){ return document.getElementById(id); }
@@ -439,7 +454,7 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
   function emptyMonth(){
     return {
       workDays: '', expenseDays: '', expenseAuto: true,
-      monthlyLeave: '', weeklyPay: '', paidLeave: '', bonus: '',
+      monthlyLeave: '', earlyLeave: '', weeklyPay: '', paidLeave: '', bonus: '',
       pension: '', health: '', ltc: ''
     };
   }
@@ -447,6 +462,22 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
   function toInt(v){
     var d = onlyDigits(v);
     return d === '' ? 0 : (parseInt(d, 10) || 0);
+  }
+  function toHours(v){
+    var s = String(v == null ? '' : v).replace(/,/g, '.').trim();
+    if (s === '') return 0;
+    var n = parseFloat(s);
+    if (!isFinite(n) || n <= 0) return 0;
+    return Math.round(n * 100) / 100;
+  }
+  function cleanHours(v){
+    var s = String(v == null ? '' : v).replace(/,/g, '.').replace(/[^\d.]/g, '');
+    var i = s.indexOf('.');
+    if (i >= 0) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, '');
+    var parts = s.split('.');
+    var intPart = parts[0].replace(/^0+(?=\d)/, '').slice(0, 3);
+    if (intPart === '' && parts.length > 1) intPart = '0';
+    return intPart + (parts.length > 1 ? '.' + parts[1].slice(0, 2) : '');
   }
   function fmtNum(v){
     var d = onlyDigits(v);
@@ -499,12 +530,16 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
     var leave = toInt(cur.monthlyLeave);
     var weekly = toInt(cur.weeklyPay);
     var paid = toInt(cur.paidLeave);
+    var earlyHours = toHours(cur.earlyLeave);
+    var hourly = daily / 8;
     var workAmt = daily * work;
     var expAmt = expense * expDays;
     var leaveAmt = (expense * leave) === 0 ? 0 : -(expense * leave);
     var weeklyAmt = daily * weekly;
     var paidAmt = daily * paid;
-    var sub = workAmt + expAmt + leaveAmt + weeklyAmt + paidAmt;
+    var earlyDed = earlyHours <= 0 ? 0 : Math.round(earlyHours * hourly);
+    var earlyAmt = earlyDed === 0 ? 0 : -earlyDed;
+    var sub = workAmt + expAmt + leaveAmt + weeklyAmt + paidAmt + earlyAmt;
     var bonus = toInt(cur.bonus);
     var gross = sub + bonus;
     var pension = toInt(cur.pension);
@@ -513,7 +548,8 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
     var deduct = pension + health + ltc;
     return {
       daily: daily, expense: expense, work: work, expDays: expDays, leave: leave, weekly: weekly, paid: paid,
-      workAmt: workAmt, expAmt: expAmt, leaveAmt: leaveAmt, weeklyAmt: weeklyAmt, paidAmt: paidAmt,
+      earlyHours: earlyHours, hourly: hourly,
+      workAmt: workAmt, expAmt: expAmt, leaveAmt: leaveAmt, weeklyAmt: weeklyAmt, paidAmt: paidAmt, earlyAmt: earlyAmt,
       sub: sub, bonus: bonus, gross: gross,
       pension: pension, health: health, ltc: ltc, deduct: deduct, net: gross - deduct
     };
@@ -532,6 +568,10 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
     $('leaveAmt').textContent = won(c.leaveAmt);
     $('leaveAmt').classList.toggle('neg', c.leaveAmt < 0);
     $('leaveFormula').textContent = num(c.expense) + '원 × ' + num(c.leave) + '일 차감';
+
+    $('earlyAmt').textContent = won(c.earlyAmt);
+    $('earlyAmt').classList.toggle('neg', c.earlyAmt < 0);
+    $('earlyFormula').textContent = '일급 ÷ 8 = 시간당 ' + won(Math.round(c.hourly)) + (c.earlyHours > 0 ? ' × ' + num(c.earlyHours) + '시간' : '');
 
     $('weeklyAmt').textContent = won(c.weeklyAmt);
     $('weeklyFormula').textContent = num(c.daily) + '원 × ' + num(c.weekly) + '일';
@@ -566,6 +606,7 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
 
     if (cur.expenseAuto) cur.expenseDays = cur.workDays || '';
     DAY_FIELDS.forEach(function(f){ $(f).value = cur[f] || ''; });
+    HOUR_FIELDS.forEach(function(f){ $(f).value = cur[f] || ''; });
     AMOUNT_FIELDS.forEach(function(f){ $(f).value = fmtNum(cur[f] || ''); });
 
     save();
@@ -626,6 +667,10 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
       var ad = cleanDigits(el.value, 9);
       cur[field] = ad;
       reformatAmount(el, ad);
+    } else if (kind === 'hours') {
+      var hd = cleanHours(el.value);
+      if (el.value !== hd) el.value = hd;
+      cur[field] = hd;
     }
     save();
     update();
@@ -645,6 +690,15 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
       } else {
         el.value = fmtNum(rd);
       }
+    }
+    if (el.matches('input[data-kind="hours"]')) {
+      var h = toHours(el.value);
+      var norm = el.value === '' ? '' : (h === 0 ? '0' : String(h));
+      el.value = norm;
+      var hc = getMonth(view.y, view.m, true);
+      hc[el.dataset.field] = norm;
+      save();
+      update();
     }
   });
 
@@ -697,6 +751,9 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
     var fields = DAY_FIELDS.concat(AMOUNT_FIELDS);
     for (var i = 0; i < fields.length; i++) {
       if (toInt(cur[fields[i]]) !== 0) return true;
+    }
+    for (var j = 0; j < HOUR_FIELDS.length; j++) {
+      if (toHours(cur[HOUR_FIELDS[j]]) !== 0) return true;
     }
     return false;
   }
@@ -761,6 +818,7 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
       '· 근무일 ' + num(c.work) + '일: ' + won(c.workAmt),
       '· 실비금액 ' + num(c.expDays) + '일: ' + won(c.expAmt),
       '· 월차사용 ' + num(c.leave) + '일: ' + won(c.leaveAmt),
+      '· 조퇴 ' + num(c.earlyHours) + '시간: ' + won(c.earlyAmt) + ' (일급 ÷ 8 = 시간당 ' + won(Math.round(c.hourly)) + ')',
       '· 주차수당 ' + num(c.weekly) + '일: ' + won(c.weeklyAmt),
       '· 유급휴가수당 ' + num(c.paid) + '일: ' + won(c.paidAmt),
       '· 성과급: ' + won(c.bonus),
