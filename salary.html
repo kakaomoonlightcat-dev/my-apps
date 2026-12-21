@@ -567,7 +567,7 @@ h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-0.01em}
 
     $('earlyAmt').textContent = won(c.earlyAmt);
     $('earlyAmt').classList.toggle('neg', c.earlyAmt < 0);
-    $('earlyFormula').textContent = '일급 ÷ 8 = 시간당 ' + won(Math.round(c.hourly)) + (c.earlyHours > 0 ? ' × ' + num(c.earlyHours) + '시간' : '');
+    $('earlyFormula').textContent = '일급 ÷ 8 = 시간당 ' + won(Math.round(c.hourly));
 
     $('weeklyAmt').textContent = won(c.weeklyAmt);
     $('weeklyFormula').textContent = num(c.daily) + '원 × ' + num(c.weekly) + '일';
